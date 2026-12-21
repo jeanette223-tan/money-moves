@@ -44,9 +44,15 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .seat{position:absolute;transform:translate(-50%,-50%);width:clamp(78px,22vw,120px);min-height:56px;border-radius:12px;font-size:clamp(11px,1.9vw,15px);line-height:1.2;padding:6px;z-index:1}
 .seat.me{background:var(--a);color:#000;border-color:var(--a)}
 @media (max-width:600px){.hall{aspect-ratio:1/1.05}}
+#hall3d{width:100%;max-width:900px;aspect-ratio:4/3;margin:10px auto;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#120a10;touch-action:none}
+.seat2{min-width:120px;line-height:1.2}.seat2.me{background:var(--a);color:#000;border-color:var(--a)}
+.lets{font:700 clamp(20px,3vw,34px) 'Chakra Petch',sans-serif;padding:14px 48px;border-radius:999px;background:var(--a);color:#1a1000;border:0;box-shadow:0 6px 0 #b87400;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.lets{animation:none}}
 </style></head><body>
-<div id="sky"></div><div id="coins"></div><img id="logo" src="logo.png" alt="XMBA Business Association logo" onerror="this.remove()"><nav id="nav"><a href="#host">Host console</a><a href="#screen">Projector screen</a><a href="#team">Team calculator</a></nav>
+<div id="sky"></div><div id="coins"></div><img id="logo" alt="XMBA Business Association logo"><nav id="nav"><a href="#host">Host console</a><a href="#screen">Projector screen</a><a href="#team">Team calculator</a></nav>
 <div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="config.js"></script>
 <script>
 const A=['Savings','Gold','Stocks','Business'],AC=['--c','--a','--m','--v'];
@@ -57,6 +63,7 @@ const AUTO=CARDS.slice(0,6),K='mm_xmba_v3';
 const DESC=['Choose one asset: +5% after the market return.','Lose RM300 from your portfolio.','If you hold Business Investment: +8% on it.','Pay RM100. If Stocks fall, earn from the drop on RM2,000.','Lose RM200 from your portfolio.','If you hold Business Investment: +5% on it.','Move RM500 of your allocation into Savings before the next round.','Pick one asset you cannot change next round.','Two teams commit RM500; both earn the Business return plus 3%.','Challenge another team; the higher % return wins RM200.','Three private hints: two true, one false.','Two teams swap the result on RM1,000 each.'];
 const $=s=>document.querySelector(s),sum=a=>a.reduce((x,y)=>x+y,0);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LOGO='data:image/png;base64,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';{const l0=$('#logo');if(l0)l0.src=LOGO}
 const rm=n=>(n<0?'-':'')+'RM'+Math.round(Math.abs(n)).toLocaleString('en-US');
 const mk=n=>({n,a:[0,0,0,0],v:10000,cr:1000,c:[],cd:[null,null,null]});
 const fresh=()=>({gid:Date.now(),got:{},ph:'setup',rd:1,st:'draw',tm:0,reveal:false,strat:-1,msg:'',t:[1,2,3,4,5,6].map(i=>mk('Team '+i)),
@@ -133,7 +140,7 @@ function hFinal(){const r=rk(),mx=Math.max(...S.t.map(t=>t.c.length)),risk=S.t.f
 function scr(){
  let h='';const a=S.au;
  if(S.ph==='rounds'&&S.st==='draw')return `<h1 style="text-align:center">Draw Opportunity Cards</h1><p style="text-align:center;font-size:22px">Round ${S.rd}: every team draws 1 of these 12 cards on their phone.</p><div class=card12>${CARDS.map(()=>'<div class=cd>?</div>').join('')}</div>`;
- if(S.ph==='setup')return `<h1 style="text-align:center">Welcome to XMBA City!</h1><p style="text-align:center;font-size:22px">Money Moves: the Battle for XMBA City</p><div class=locs><span class=loc style="border-color:#ffd24a">Trading Floor</span><span class=loc style="border-color:#4be3b5">Mystery Cards</span><span class=loc style="border-color:#ff8fd0">Auction House</span><span class=loc style="border-color:#6fd0ff">City Standings</span></div>`;
+ if(S.ph==='setup')return `<h1 style="text-align:center">Welcome to XMBA City!</h1><p style="text-align:center;font-size:22px">Money Moves: the Battle for XMBA City</p><div class=locs><span class=loc style="border-color:#ffd24a">Trading Floor</span><span class=loc style="border-color:#4be3b5">Mystery Cards</span><span class=loc style="border-color:#ff8fd0">Auction House</span><span class=loc style="border-color:#6fd0ff">City Standings</span></div><div style="text-align:center;margin-top:28px">${LS===2?`<p class=ok style="font-size:24px">Starting…</p>`:LS===1?`<div class=row style="justify-content:center"><input id=lp type=password placeholder="Host PIN"><button class=go onclick="goN()">Start</button><span id=lm class=bad></span></div>`:`<button class=lets onclick="lets()">Let’s Start</button>`}</div>`;
  if(S.ph==='rounds'){const r=S.rd-1;
   h+=`<h1>Round ${S.rd}</h1>`;
   h+=S.st==='rev'?`<p class="big pop">${EV[r]}</p><div class=row style="justify-content:center;gap:24px;font-size:22px">${A.map((x,i)=>`<span style="color:var(${AC[i]})">${x} ${R[r][i]>0?'+':''}${(R[r][i]*100).toFixed(0)}%</span>`).join('')}</div>`:`<p class=mut style="font-size:22px">Allocate your assets</p><p class=big id=cd style="font-size:clamp(60px,16vw,200px)">${tmr()}</p>`}
@@ -171,7 +178,8 @@ async function cl(i){MSG='';const m=(await api('in/mem/'+i))||{};if(!m[DEV]&&Obj
 const mem=()=>(IN.mem||{})[TM]||{};
 const myRole=()=>{const v=mem()[DEV];return v==null?-1:v};
 async function role(j){MSG='';const m=(await api('in/mem/'+TM))||{};if(Object.keys(m).some(d=>m[d]===j&&d!==DEV)){MSG='That seat is taken.';(IN.mem=IN.mem||{})[TM]=m;return render()}await api('in/mem/'+TM+'/'+DEV,'PUT',j);(IN.mem=IN.mem||{});(IN.mem[TM]=IN.mem[TM]||{})[DEV]=j;render()}
-function hall(){const m=mem();return `<h2 style="text-align:center">Round Table Meeting Hall</h2><p class=mut style="text-align:center">Pick your seat. ${S.ph==='setup'?'You can change it until the host starts the game.':''}</p><div class=hall>${ROLES.map((n,j)=>{const a=j/6*2*Math.PI-Math.PI/2,x=50+38*Math.cos(a),y=50+38*Math.sin(a),who=Object.keys(m).find(d=>m[d]===j);return `<button class="seat ${who===DEV?'me':''}" style="left:${x}%;top:${y}%" ${who&&who!==DEV?'disabled':''} onclick="role(${j})">${n}<br><small>${who?(who===DEV?'You':'Taken'):'Free'}</small></button>`}).join('')}<div class=tbl>XMBA<br>Boardroom</div></div><p class=bad style="text-align:center">${esc(MSG)}</p>`}
+function hall(){const m=mem(),d3=window.THREE&&HALL!==false,who=j=>Object.keys(m).find(d=>m[d]===j);
+ return `<h2 style="text-align:center">Round Table Meeting Hall</h2><p class=mut style="text-align:center">${d3?'Drag to rotate, pinch or scroll to zoom, tap a chair to sit. ':'Pick your seat. '}${S.ph==='setup'?'You can change it until the host starts the game.':''}</p>${d3?'<div id=hall3d></div>':`<div class=hall>${ROLES.map((n,j)=>{const a=j/6*2*Math.PI-Math.PI/2,x=50+38*Math.cos(a),y=50+38*Math.sin(a),w=who(j);return `<button class="seat ${w===DEV?'me':''}" style="left:${x}%;top:${y}%" ${w&&w!==DEV?'disabled':''} onclick="role(${j})">${w?'🧑‍💼 ':''}${n}<br><small>${w?(w===DEV?'You · Occupied':'Occupied'):'Free'}</small></button>`}).join('')}<div class=tbl>XMBA<br>Boardroom</div></div>`}<div class=row style="justify-content:center;margin:8px 0">${ROLES.map((n,j)=>{const w=who(j);return `<button class="seat2 ${w===DEV?'me':''}" ${w&&w!==DEV?'disabled':''} onclick="role(${j})">${w?'🧑‍💼 ':''}${n}<br><small>${w?(w===DEV?'You · Occupied':'Occupied'):'Free'}</small></button>`}).join('')}</div><p class=bad style="text-align:center">${esc(MSG)}</p>`}
 const tgt=()=>S.t[TM]?S.t[TM].v:10000;
 function tmN(){
  if(TM==null)return `<h1>Choose your team</h1><p class=mut style="text-align:center">Tap your team (up to 6 people each). Once chosen, only the host can release you.</p><div class=locs>${S.t.map((t,i)=>{const n=Object.keys((IN.mem||{})[i]||{}).length;return `<button class=loc ${n>=6?'disabled':''} onclick="cl(${i})">${esc(t.n)}<br><small>${n}/6 seated</small></button>`}).join('')}</div><p class=bad style="text-align:center">${esc(MSG)}</p>`;
@@ -192,6 +200,7 @@ function norm(s){s.t=s.t||[];s.t.forEach(t=>{t.c=t.c||[];t.cd=t.cd||[];t.a=t.a||
 const nk=o=>JSON.stringify([o.ph,o.rd,o.st,o.tm,o.reveal,o.au,o.t.map(t=>[t.n,t.v,t.cr])]);
 async function tick(){if(!NET||busy)return;busy=1;try{const v=V();
  if(v==='host'){let x=await api('in');if(x===undefined)return;x=x||{};let ch=JSON.stringify(x)!==JSON.stringify(IN);IN=x;
+  if(x.go){if(S.ph==='setup'){S.ph='rounds';S.st='draw';ch=2}api('in/go','DELETE')}
   if(S.ph==='rounds'&&S.st==='alloc'){const r=S.rd-1;S.t.forEach((t,i)=>{const k=i+'_'+r,s=(x.sub||{})[k];if(s&&!S.got[k]){t.a=s.map(Number);S.got[k]=1;ch=2}})}
   if(ch===2)save();if(ch){const ae=document.activeElement;if(ch===2||!(ae&&ae.tagName==='INPUT'))render()}return}
  const s=await api('state');if(!s)return;const j=JSON.stringify(s),o=S;
@@ -206,12 +215,67 @@ const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').mat
 function coin(){const c=document.createElement('div');c.className='coin';c.style.cssText=`left:${Math.random()*100}%;--s:${18+Math.random()*22}px;--d:${3+Math.random()*3}s`;$('#coins').appendChild(c);setTimeout(()=>c.remove(),6500)}
 const burst=n=>{for(let i=0;i<n;i++)setTimeout(coin,i*60)};
 setInterval(()=>{if(V()==='screen'&&!RM&&!document.hidden)coin()},700);
+/* ---------- Let's Start (projector) ---------- */
+let LS=0;
+function lets(){if(!NET)return;if(PIN){LS=1;render()}else goN()}
+function goN(){if(PIN&&$('#lp')&&$('#lp').value!==PIN){$('#lm').textContent='Wrong PIN';return}LS=2;api('in/go','PUT',Date.now());render()}
+/* ---------- 3D boardroom (Three.js) ---------- */
+let HALL=null;
+function initHall(){
+ const el=document.createElement('canvas');el.style.cssText='width:100%;height:100%;display:block;touch-action:none';
+ let R;try{R=new THREE.WebGLRenderer({canvas:el,antialias:true})}catch(e){return null}
+ R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a10);
+ const cam=new THREE.PerspectiveCamera(48,1,.1,60);
+ sc.add(new THREE.AmbientLight(0xffffff,.7));
+ const sun=new THREE.DirectionalLight(0xfff2dc,.7);sun.position.set(4,9,5);sc.add(sun);
+ const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o||{}));
+ const B=(w,h,d,c,x,y,z,p,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));m.position.set(x,y,z);(p||sc).add(m);return m};
+ const C=(rt,rb,h,c,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),M(c));m.position.set(x,y,z);(p||sc).add(m);return m};
+ const Sp=(r,c,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),M(c));m.position.set(x,y,z);(p||sc).add(m);return m};
+ const wall=new THREE.Mesh(new THREE.CylinderGeometry(9,9,4,48,1,true),new THREE.MeshStandardMaterial({color:0x34437a,side:THREE.BackSide,roughness:.9}));wall.position.y=2;sc.add(wall);
+ const fl=new THREE.Mesh(new THREE.CircleGeometry(9,48),M(0x241a2e));fl.rotation.x=-Math.PI/2;sc.add(fl);
+ const rug=new THREE.Mesh(new THREE.CircleGeometry(3.6,48),M(0x7a1f3d));rug.rotation.x=-Math.PI/2;rug.position.y=.01;sc.add(rug);
+ C(1.4,1.4,.12,0xa5672e,0,.76,0);C(.3,.45,.75,0x4a2a12,0,.37,0);
+ const lamp=(x,y,z,p)=>{C(.12,.14,.03,0x222222,x,y+.015,z,p);C(.015,.015,.4,0x222222,x,y+.22,z,p);const sh=new THREE.Mesh(new THREE.ConeGeometry(.16,.2,20,1,true),new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffb020,emissiveIntensity:.9,side:THREE.DoubleSide}));sh.position.set(x,y+.45,z);(p||sc).add(sh);const pl=new THREE.PointLight(0xffc870,.5,4);pl.position.set(x,y+.4,z);(p||sc).add(pl)};
+ lamp(.7,.82,.5);lamp(-.7,.82,-.5);
+ const plant=(x,z)=>{C(.28,.22,.45,0xb5651d,x,.23,z);[[0,.8,0,.38],[.2,1.05,.1,.28],[-.18,1,-.1,.3],[.05,1.25,-.1,.22]].forEach(q=>Sp(q[3],0x2e8b4a,x+q[0],q[1],z+q[2]))};
+ [30,100,160,230,290,340].forEach(d=>{const a=d*Math.PI/180;plant(5.4*Math.cos(a),5.4*Math.sin(a))});
+ const ac=new THREE.Group();ac.position.set(8.7,3,0);ac.lookAt(0,3,0);sc.add(ac);B(2.2,.65,.5,0xf2f2f2,0,0,0,ac);for(let k=0;k<5;k++)B(1.9,.025,.02,0x9aa0a6,0,-.2+k*.09,.26,ac);B(.06,.06,.02,0x38e08c,.9,.2,.26,ac,{emissive:0x38e08c,emissiveIntensity:1});
+ const dk=new THREE.Group();dk.position.set(-7.7,0,0);dk.lookAt(0,0,0);sc.add(dk);B(2.2,.08,.9,0x8a5a2b,0,.76,0,dk);[[-1,-.4],[1,-.4],[-1,.4],[1,.4]].forEach(q=>B(.06,.74,.06,0x333333,q[0],.37,q[1],dk));B(.9,.55,.05,0x0b1020,0,1.15,-.2,dk,{emissive:0x2a6fff,emissiveIntensity:.5});B(.08,.3,.08,0x333333,0,.92,-.2,dk);B(.6,.03,.2,0x222222,0,.82,.15,dk);lamp(.8,.8,-.2,dk);
+ const seats=[];
+ for(let j=0;j<6;j++){const a=j/6*2*Math.PI-Math.PI/2,g=new THREE.Group();g.position.set(2.3*Math.cos(a),0,2.3*Math.sin(a));g.lookAt(0,0,0);g.userData.j=j;sc.add(g);
+  C(.06,.06,.45,0x222222,0,.25,0,g);C(.32,.32,.04,0x222222,0,.03,0,g);B(.62,.09,.6,0x1d2b55,0,.52,0,g);B(.62,.85,.09,0x1d2b55,0,.98,-.32,g);
+  B(.5,.03,.34,0x9aa3b5,0,.84,1.3,g);const scr=B(.5,.32,.02,0x0b1020,0,1,1.45,g,{emissive:0x2a6fff,emissiveIntensity:.6});scr.rotation.x=-.25;
+  const p=new THREE.Group();g.add(p);
+  C(.2,.24,.55,0x16204a,0,.88,-.04,p);B(.05,.28,.02,0xffffff,0,.92,.17,p);B(.05,.24,.02,0xc62828,0,.9,.19,p);Sp(.15,0xf1c9a5,0,1.34,0,p);Sp(.155,0x1a1a1a,0,1.38,-.03,p).scale.set(1,.7,1);
+  B(.14,.14,.5,0x16204a,-.15,.62,.25,p);B(.14,.14,.5,0x16204a,.15,.62,.25,p);B(.13,.5,.13,0x16204a,-.15,.3,.5,p);B(.13,.5,.13,0x16204a,.15,.3,.5,p);B(.1,.1,.5,0x16204a,-.3,.95,.25,p);B(.1,.1,.5,0x16204a,.3,.95,.25,p);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.2,.025,8,24),M(0xffb020,{emissive:0xffb020,emissiveIntensity:.8}));ring.rotation.x=Math.PI/2;ring.position.set(0,1.65,0);g.add(ring);
+  const cv=document.createElement('canvas');cv.width=256;cv.height=96;const tx=new THREE.CanvasTexture(cv);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));sp.scale.set(1.5,.56,1);sp.position.set(0,1.95,0);g.add(sp);
+  seats.push({g,p,ring,cv,tx})}
+ const st={yaw:.7,pitch:.5,dist:7.2},tgt=new THREE.Vector3(0,.9,0),pts=new Map(),ray=new THREE.Raycaster(),v2=new THREE.Vector2();let moved=0;
+ const draw=(s,j,w)=>{const x=s.cv.getContext('2d');x.clearRect(0,0,256,96);x.fillStyle=w===DEV?'#ffb020':w?'#3a4a8a':'#1b2350';x.strokeStyle='#2ee6ff';x.lineWidth=3;x.fillRect(4,4,248,88);x.strokeRect(4,4,248,88);x.fillStyle=w===DEV?'#000':'#fff';x.textAlign='center';x.font='bold 22px sans-serif';x.fillText(ROLES[j],128,40);x.font='22px sans-serif';x.fillText(w?(w===DEV?'You · Occupied':'Occupied'):'Free',128,74);s.tx.needsUpdate=true};
+ el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0});
+ el.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const nx=e.clientX,ny=e.clientY;
+  if(pts.size===1){st.yaw-=(nx-p[0])*.008;st.pitch=Math.max(.12,Math.min(1.35,st.pitch+(ny-p[1])*.006))}
+  else if(pts.size===2){const o=[...pts.entries()].find(q=>q[0]!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(nx-o[0],ny-o[1]);st.dist=Math.max(3.5,Math.min(8.2,st.dist*d0/Math.max(d1,1)))}
+  moved+=Math.abs(nx-p[0])+Math.abs(ny-p[1]);pts.set(e.pointerId,[nx,ny])});
+ el.addEventListener('pointerup',e=>{if(pts.has(e.pointerId)&&pts.size===1&&moved<8){const r=el.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(v2,cam);const hit=ray.intersectObjects(seats.map(s=>s.g),true)[0];if(hit){let o=hit.object;while(o&&o.userData.j===undefined)o=o.parent;if(o)role(o.userData.j)}}pts.delete(e.pointerId)});
+ el.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
+ el.addEventListener('wheel',e=>{e.preventDefault();st.dist=Math.max(3.5,Math.min(8.2,st.dist*(1+e.deltaY*.001)))},{passive:false});
+ return{el,run:0,
+  update(m){seats.forEach((s,j)=>{const w=Object.keys(m).find(d=>m[d]===j);s.p.visible=!!w;s.ring.visible=w===DEV;draw(s,j,w)})},
+  resize(){const q=el.parentElement,w=q?q.clientWidth:300,h=q?q.clientHeight:225;R.setSize(w,h,false);cam.aspect=w/Math.max(h,1);cam.updateProjectionMatrix()},
+  frame(){cam.position.set(tgt.x+st.dist*Math.cos(st.pitch)*Math.sin(st.yaw),tgt.y+st.dist*Math.sin(st.pitch),tgt.z+st.dist*Math.cos(st.pitch)*Math.cos(st.yaw));cam.lookAt(tgt);R.render(sc,cam)}}}
+function attachHall(){const h=$('#hall3d');if(!h||!window.THREE)return;if(HALL===null)HALL=initHall()||false;if(HALL===false)return render();
+ h.appendChild(HALL.el);HALL.resize();HALL.update(mem());
+ if(!HALL.run){HALL.run=1;const lp=()=>{if(!HALL.el.isConnected){HALL.run=0;return}HALL.frame();requestAnimationFrame(lp)};lp()}}
 /* ---------- App ---------- */
 function rs(){if(!window.cf){window.cf=1;setTimeout(()=>{window.cf=0;render()},3500);return render()}window.cf=0;S=fresh();if(NET)api('in','DELETE');up()}
 function render(){const v=V();$('#nav').style.display=v==='screen'?'none':'flex';const lo=$('#logo');if(lo)lo.style.display=v==='screen'?'block':'none';const sk=S.ph+S.rd+S.st+(S.au&&S.au.sold);if(v==='screen'&&SK&&sk!==SK&&!RM)burst(35);SK=sk;
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&v==='host'&&ae.type==='text')return;
- $('#app').innerHTML=v==='screen'?scr():v==='team'?(NET?tmN():'<p class=bad>Sync is off: check config.js (database URL).</p>'):host();if(v==='team'&&NET)calcN()}
+ $('#app').innerHTML=v==='screen'?scr():v==='team'?(NET?tmN():'<p class=bad>Sync is off: check config.js (database URL).</p>'):host();if(v==='team'&&NET){calcN();attachHall()}}
 (function(){let r=7;const x=()=>(r=r*16807%2147483647)/2147483647;let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" preserveAspectRatio="none"><rect y="270" width="1000" height="30" fill="#2a2f9a"/>';for(let i=0;i<40;i++){const w=20+x()*40,h=60+x()*180,px=i*25-10;s+=`<rect x="${px}" y="${270-h}" width="${w}" height="${h}" fill="#141a63"/>`;for(let k=0;k<h/14;k++)for(let m=0;m<w/10;m++)if(x()>.55)s+=`<rect x="${px+3+m*10}" y="${275-h+k*14}" width="5" height="7" fill="#ffd36b"/>`}$('#sky').style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(s+'</svg>')+'")'})();
 addEventListener('hashchange',render);
 addEventListener('storage',e=>{if(e.key===K&&V()==='screen'){try{S=JSON.parse(e.newValue)||S}catch(_){}render()}});

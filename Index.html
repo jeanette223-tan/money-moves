@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Money Moves: Battle for XMBA City</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060a1c;--bg2:#0d1534;--ink:#e8f0ff;--mut:#8b9acb;--line:#24336e;--c:#2ee6ff;--a:#ffb020;--m:#ff4fa3;--v:#9b7bff;--ok:#38e08c;--bad:#ff5d6c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark}
+:root[data-theme="dark"]{--bg:#060a1c;--bg2:#0d1534;--ink:#e8f0ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#0a0f4a 0%,#2b2f9e 45%,#8a3fc7 72%,#ff8a5c 95%) fixed;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+#sky{position:fixed;left:0;right:0;bottom:0;height:40vh;z-index:0;pointer-events:none;background-size:100% 100%;opacity:.9}.locs{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:16px 0}.loc{background:#0d1538;border:2px solid var(--c);padding:10px 20px;font:700 clamp(16px,2.4vw,28px) 'Chakra Petch',sans-serif;color:#fff;border-radius:14px;min-height:48px}.card12{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin:14px 0}.cd{aspect-ratio:3/4;border:2px solid var(--m);border-radius:12px;background:linear-gradient(160deg,#1a2470,#0d1538);display:grid;place-items:center;font:700 40px 'Chakra Petch',sans-serif;color:var(--m);padding:8px;text-align:center}.cd.up{border-color:var(--a);color:#fff;font:600 16px Inter,sans-serif;background:#1c1550}
+#app,nav{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:12px 16px}
+h1,h2,h3,.big{font-family:'Chakra Petch',Inter,sans-serif;margin:.3em 0}
+h1{font-size:clamp(30px,6vw,64px);color:#fff;text-shadow:0 4px 0 #2a45c9;letter-spacing:.02em}
+nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav a{color:var(--mut);text-decoration:none;padding:6px 12px;border:1px solid var(--line)}
+nav a.on{color:var(--bg);background:var(--c);border-color:var(--c)}
+.p{background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--c);padding:14px 16px;margin:12px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:13px}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:7px 10px;min-height:38px}
+input[type=number]{width:104px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+button{cursor:pointer;border-color:var(--c);color:var(--c);font-weight:600}
+button.go{background:var(--c);color:var(--bg)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);padding:3px 10px;color:var(--mut)}.chip.on{border-color:var(--a);color:var(--a)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.rk{display:flex;align-items:center;gap:16px;padding:10px 16px;border:1px solid var(--line);background:var(--bg2);margin:8px 0;font-family:'Chakra Petch',sans-serif;font-size:clamp(20px,3.2vw,34px)}
+.rk b{color:var(--a);min-width:2.2ch}.rk span:last-child{margin-left:auto;color:var(--c)}
+.rk:first-child{border-color:var(--a)}
+.big{font-size:clamp(38px,9vw,110px);text-align:center;color:var(--a);line-height:1.05}
+.hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.9);opacity:.2}to{transform:none;opacity:1}}}
+</style></head><body>
+<div id="sky"></div><nav id="nav"><a href="#host">Host console</a><a href="#screen">Projector screen</a><a href="#team">Team calculator</a></nav>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+const A=['Savings','Gold','Stocks','Business'],AC=['--c','--a','--m','--v'];
+const R=[[.02,.01,.15,.10],[.02,.08,-.15,-.20],[.02,-.03,.18,.15]];
+const EV=['Technology Boom!','Economic Recession!','Economic Recovery!'];
+const CARDS=['Golden Opportunity','Unexpected Expense','Business Partnership','Stock Put Option','Unexpected Repair Cost','New Customer Demand','Emergency Savings','Market Rumour','Joint Venture','Portfolio Duel','Whisper Tip','Return Swap'];
+const AUTO=CARDS.slice(0,6),K='mm_xmba_v3';
+const DESC=['Choose one asset: +5% after the market return.','Lose RM300 from your portfolio.','If you hold Business Investment: +8% on it.','Pay RM100. If Stocks fall, earn from the drop on RM2,000.','Lose RM200 from your portfolio.','If you hold Business Investment: +5% on it.','Move RM500 of your allocation into Savings before the next round.','Pick one asset you cannot change next round.','Two teams commit RM500; both earn the Business return plus 3%.','Challenge another team; the higher % return wins RM200.','Three private hints: two true, one false.','Two teams swap the result on RM1,000 each.'];
+const $=s=>document.querySelector(s),sum=a=>a.reduce((x,y)=>x+y,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rm=n=>(n<0?'-':'')+'RM'+Math.round(Math.abs(n)).toLocaleString('en-US');
+const mk=n=>({n,a:[0,0,0,0],v:10000,cr:1000,c:[],cd:[null,null,null]});
+const fresh=()=>({gid:Date.now(),got:{},ph:'setup',rd:1,st:'draw',tm:0,reveal:false,strat:-1,msg:'',t:[1,2,3,4,5,6].map(i=>mk('Team '+i)),
+lots:[{n:'Celebrity Endorsement',s:250,b:500},{n:'Technology Upgrade',s:100,b:-200},{n:'Strategic Business Merger',s:400,b:800},{n:'Sustainable Business Initiative',s:150,b:350}],
+au:{i:0,open:false,bid:0,lead:-1,calls:0,last:''}});
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=S||fresh();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}pushS()};
+const V=()=>location.hash.slice(1)||'host';
+const fin=t=>t.v+t.cr+sum(t.c.map(i=>S.lots[i].b));
+const live=()=>S.ph==='auction'||S.ph==='final';
+const sc=t=>live()?fin(t):t.v;
+const rk=()=>{const r=S.t.map((t,i)=>({t,i,s:sc(t)})).sort((x,y)=>y.s-x.s);r.forEach((x,j)=>x.r=j&&x.s===r[j-1].s?r[j-1].r:j+1);return r};
+const showRk=()=>S.ph!=='setup'&&(S.rd>1||S.st==='rev'||live());
+const up=()=>{save();render()};
+
+/* ---------- Host ---------- */
+function host(){
+ if(NET&&PIN&&!pinOk())return `<h1>Host login</h1><div class=p><div class=row><input id=pn type=password placeholder="Host PIN"><button class=go onclick="pin()">Enter</button><span id=pm class=bad></span></div></div>`;
+ let h=`<div class=hdr><h1>Host console</h1><div class=row><span class=chip>${NET?'Online sync on':'Local only (no config)'}</span><span class=chip>${S.ph==='setup'?'Setup':S.ph==='rounds'?'Round '+S.rd:S.ph==='auction'?'Auction':'Final'}</span><button onclick="rs()">${window.cf?'Click again to erase everything':'Reset game'}</button></div></div>`;
+ if(S.msg)h+=`<div class="p bad">${esc(S.msg)}</div>`;
+ if(S.ph==='setup')h+=hSetup();else if(S.ph==='rounds')h+=hRound();else if(S.ph==='auction')h+=hAu();else h+=hFinal();
+ return h+`${NET?`<div class=p><h3>Teams on phones</h3><div class=row>${S.t.map((t,i)=>{const c=(IN.claim||{})[i],k=i+'_'+(S.rd-1),d=(IN.draw||{})[k],s=(IN.sub||{})[k];return `<span class=chip>${esc(t.n)}: ${c?'joined · card '+(d!=null?'✓':'…')+' · allocation '+(s?'✓':'…')+' <button onclick="rel('+i+')">Release</button>':'not joined'}</span>`}).join('')}</div></div><p class=mut>Projector (any device): same link with <b>#screen</b>. Phones: same link with <b>#team</b>.</p>`:`<p class=bad>Sync is off: check config.js (database URL).</p>`}`}
+function hSetup(){
+ return `<div class=p><h3>Teams</h3><p class=mut>Each team starts with RM10,000 capital and RM1,000 auction credits.</p>${S.t.map((t,i)=>`<div class=row style="margin:6px 0"><input value="${esc(t.n)}" oninput="S.t[${i}].n=this.value;save()" aria-label="Team ${i+1} name"></div>`).join('')}
+ <div class=row><button onclick="S.t.length<10&&S.t.push(mk('Team '+(S.t.length+1)));up()">Add team</button><button onclick="S.t.length>2&&S.t.pop();up()">Remove last</button><button class=go onclick="S.ph='rounds';S.st='draw';up()">Start game</button></div></div>`}
+function hRound(){
+ const r=S.rd-1,rev=S.st==='rev';
+ if(S.st==='draw')return `<div class=p><h3>Round ${S.rd}: Draw Opportunity Cards</h3><p>Teams draw one card each on their phones while the screen shows the cards. Next, start the 15:00 allocation timer.</p><button class=go onclick="S.st='alloc';S.tm=Date.now()+9e5;up()">Start allocation (15:00 timer)</button></div>`;
+ let h=`<div class=p><div class=hdr><h3>Round ${S.rd}${rev?': '+EV[r]:''}</h3><div class=mut>${A.map((x,i)=>`<span style="color:var(${AC[i]})">${x} ${(R[r][i]*100).toFixed(0)}%</span>`).join(' &nbsp; ')}</div></div>
+ <table><tr><th>Team</th>${A.map(x=>`<th>${x}</th>`).join('')}<th>${rev?'Portfolio':'Allocated / target'}</th></tr>`;
+ S.t.forEach((t,i)=>{h+=`<tr><td>${esc(t.n)}</td>${t.a.map((x,j)=>rev?`<td>${rm(x)}</td>`:`<td><input type=number min=0 step=500 value="${x}" oninput="al(${i},${j},this.value)" aria-label="${esc(t.n)} ${A[j]}"></td>`).join('')}<td id="k${i}">${rev?'<b>'+rm(t.v)+'</b>':chk(t)}</td></tr>`});
+ h+='</table>';
+ h+=rev?`<div class=row style="margin-top:10px"><button class=go onclick="nextRd()">${S.rd<3?'Next round (Draw Opportunity Cards)':'Go to auction'}</button></div>`:`<div class=row style="margin-top:10px"><button class=go onclick="reveal()">Lock allocations and reveal market</button><button onclick="S.tm=Date.now()+9e5;up()">Restart 15:00 timer</button></div><p class=mut>The total must equal the portfolio value. Later rounds start from last round’s values, so edit only to rebalance.</p>`;
+ h+='</div>';
+ if(rev)h+=`<div class=p><h3>Record each team’s drawn card and apply it</h3><table><tr><th>Team</th><th>Card</th><th>Asset</th><th>Manual ±RM</th><th></th></tr>${S.t.map((t,i)=>`<tr><td>${esc(t.n)}</td>${t.cd[r]?`<td colspan=4 class=ok>${esc(t.cd[r])} applied</td>`:`<td><select id="cs${i}">${CARDS.map((c,j)=>`<option ${(IN.draw||{})[i+'_'+r]===j?'selected':''}>${c}${AUTO.includes(c)?'':' (manual)'}</option>`).join('')}</select></td><td><select id="ca${i}">${A.map((x,j)=>`<option value=${j}>${x}</option>`).join('')}</select></td><td><input type=number id="cm${i}" value=0></td><td><button onclick="card(${i})">Apply</button></td>`}</tr>`).join('')}</table><p class=mut>Golden Opportunity uses the asset menu. Cards marked manual (Joint Venture, Portfolio Duel and so on) use the ±RM box; the amount is spread across the portfolio. Stock Put Option pays RM2,000 × the stock drop, minus RM100.</p></div>`;
+ return h}
+const chk=t=>{const s=sum(t.a),ok=Math.abs(s-t.v)<.5;return `<span class="${ok?'ok':'bad'}">${rm(s)} / ${rm(t.v)}</span>`};
+function al(i,j,v){S.t[i].a[j]=Math.max(0,+v||0);save();$('#k'+i).innerHTML=chk(S.t[i])}
+function reveal(){const bad=S.t.filter(t=>Math.abs(sum(t.a)-t.v)>=.5);
+ if(bad.length){S.msg='Fix the allocation total for: '+bad.map(t=>t.n).join(', ');return up()}
+ S.msg='';S.t.forEach(t=>{t.a=t.a.map((x,j)=>x*(1+R[S.rd-1][j]));t.v=sum(t.a)});S.st='rev';up()}
+function nextRd(){if(S.rd<3){S.rd++;S.st='draw'}else S.ph='auction';up()}
+function tot(t,d){const s=sum(t.a);if(s>0)t.a=t.a.map(x=>x*(1+d/s));t.v=sum(t.a)}
+function card(i){const t=S.t[i],r=S.rd-1,n=CARDS[$('#cs'+i).selectedIndex],as=+$('#ca'+i).value,m=+$('#cm'+i).value||0;
+ if(n==='Golden Opportunity')t.a[as]*=1.05;else if(n==='Unexpected Expense')tot(t,-300);else if(n==='Unexpected Repair Cost')tot(t,-200);
+ else if(n==='Business Partnership')t.a[3]*=1.08;else if(n==='New Customer Demand')t.a[3]*=1.05;
+ else if(n==='Stock Put Option')tot(t,-100+(R[r][2]<0?-2000*R[r][2]:0));
+ if(!AUTO.includes(n)&&m)tot(t,m);t.v=sum(t.a);t.cd[r]=n;up()}
+
+/* ---------- Auction ---------- */
+function hAu(){const a=S.au,l=S.lots[a.i];
+ let h=`<div class=p><h3>Corporate Auction</h3><div class=row>${S.lots.map((x,i)=>`<span class="chip ${i===a.i?'on':''}">${esc(x.n)}${x.w==null?'':x.w<0?' (passed)':' → '+esc(S.t[x.w].n)}</span>`).join('')}</div>`;
+ if(!l)return h+`<p>All lots are done.</p><button class=go onclick="S.ph='final';up()">Go to final results</button></div>`;
+ if(!a.open)return h+`<h3>Lot ${a.i+1}: ${esc(l.n)}</h3><div class=row><label>Starting bid RM <input type=number id=ls value=${l.s} step=50></label><label>Card result RM (gain or loss) <input type=number id=lb value=${l.b} step=50></label><button class=go onclick="openLot()">Open bidding</button></div><p class=mut>${esc(a.last)}</p></div>`;
+ const nb=a.lead<0?l.s:a.bid+50;
+ h+=`<h3>${esc(l.n)}: ${a.lead<0?'no bids yet':rm(a.bid)+' to '+esc(S.t[a.lead].n)}</h3><div class=row>${S.t.map((t,k)=>`<button ${t.cr<nb||t.c.length>=2?'disabled':''} onclick="bid(${k})">${esc(t.n)}<br><small>${rm(nb)} · credits ${rm(t.cr)}</small></button>`).join('')}</div>
+ <div class=row style="margin-top:12px"><button class=go ${a.lead<0?'disabled':''} onclick="call()">${['Going once','Going twice','SOLD!'][a.calls]}</button><button onclick="pass()">Pass lot (no sale)</button></div></div>`;
+ return h}
+function openLot(){const l=S.lots[S.au.i];l.s=+$('#ls').value||0;l.b=+$('#lb').value||0;Object.assign(S.au,{open:true,bid:0,lead:-1,calls:0,last:''});up()}
+function bid(k){const a=S.au,l=S.lots[a.i];a.bid=a.lead<0?l.s:a.bid+50;a.lead=k;a.calls=0;up()}
+function adv(){const a=S.au;a.open=false;while(S.lots[a.i]&&S.lots[a.i].w!=null)a.i++}
+function call(){const a=S.au,l=S.lots[a.i];if(++a.calls<3)return up();
+ const t=S.t[a.lead];t.cr-=a.bid;t.c.push(a.i);l.w=a.lead;l.p=a.bid;a.last='SOLD! '+l.n+' to '+t.n+' for '+rm(a.bid);a.sold=a.last;adv();up()}
+function pass(){const a=S.au;S.lots[a.i].w=-1;a.last='No sale for '+S.lots[a.i].n;a.sold=a.last;adv();up()}
+
+/* ---------- Final ---------- */
+function hFinal(){const r=rk(),mx=Math.max(...S.t.map(t=>t.c.length)),risk=S.t.filter(t=>t.c.length===mx&&mx>0);
+ return `<div class=p><h3>Final value = portfolio after Round 3 + remaining credits + card results</h3><table><tr><th>Rank</th><th>Team</th><th>Portfolio</th><th>Credits</th><th>Cards</th><th>Final</th></tr>${r.map(x=>`<tr><td>${x.r}</td><td>${esc(x.t.n)}</td><td>${rm(x.t.v)}</td><td>${rm(x.t.cr)}</td><td>${rm(sum(x.t.c.map(i=>S.lots[i].b)))}</td><td><b>${rm(x.s)}</b></td></tr>`).join('')}</table></div>
+ <div class=p><h3>Awards</h3><p>Smartest Investor: <b>${esc(r[0].t.n)}</b><br>Best Risk Taker (most auction cards): <b>${risk.length?risk.map(t=>esc(t.n)).join(', '):'none'}</b></p>
+ <label>Most Strategic Business Planner <select onchange="S.strat=+this.value;save()"><option value=-1>Not chosen</option>${S.t.map((t,i)=>`<option value=${i} ${S.strat===i?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label>
+ <div class=row style="margin-top:10px"><button class=go onclick="S.reveal=!S.reveal;up()">${S.reveal?'Hide values and awards on screen':'Reveal values and awards on screen'}</button></div></div>`}
+
+/* ---------- Projector ---------- */
+function scr(){
+ let h='';const a=S.au;
+ if(S.ph==='rounds'&&S.st==='draw')return `<h1 style="text-align:center">Draw Opportunity Cards</h1><p style="text-align:center;font-size:22px">Round ${S.rd}: every team draws 1 of these 12 cards on their phone.</p><div class=card12>${CARDS.map(()=>'<div class=cd>?</div>').join('')}</div>`;
+ if(S.ph==='setup')return `<h1 style="text-align:center">XMBA CITY</h1><p style="text-align:center;font-size:22px">Money Moves: the Battle for XMBA City</p><div class=locs><span class=loc style="border-color:#ffd24a">Trading Floor</span><span class=loc style="border-color:#4be3b5">Mystery Cards</span><span class=loc style="border-color:#ff8fd0">Auction House</span><span class=loc style="border-color:#6fd0ff">City Standings</span></div>`;
+ if(S.ph==='rounds'){const r=S.rd-1;
+  h+=`<h1>Round ${S.rd}</h1>`;
+  h+=S.st==='rev'?`<p class="big pop">${EV[r]}</p><div class=row style="justify-content:center;gap:24px;font-size:22px">${A.map((x,i)=>`<span style="color:var(${AC[i]})">${x} ${R[r][i]>0?'+':''}${(R[r][i]*100).toFixed(0)}%</span>`).join('')}</div>`:`<p class=mut style="font-size:22px">Allocate your assets</p><p class=big id=cd style="font-size:clamp(60px,16vw,200px)">${tmr()}</p>`}
+ if(S.ph==='auction'){const l=S.lots[a.i];h+=`<h1>Corporate Auction</h1>`;
+  if(!l||!a.open)h+=`<p class="big pop" style="font-size:clamp(28px,6vw,64px)">${esc(a.sold||(l?'Next lot: '+l.n:'Auction complete'))}</p>`;
+  else h+=`<p class=mut style="font-size:24px;text-align:center">${esc(l.n)}</p><p class=big>${a.lead<0?'Starting at '+rm(l.s):rm(a.bid)}</p><p class=big style="color:var(--c);font-size:clamp(24px,5vw,56px)">${a.lead<0?'Waiting for bids':esc(S.t[a.lead].n)}</p>${a.calls?`<p class="big pop" style="color:${a.calls>2?'var(--ok)':'var(--m)'}">${['','Going once…','Going twice…','SOLD!'][a.calls]}</p>`:''}`}
+ if(S.ph==='final')h+=`<h1>Final results</h1>`;
+ if(showRk()){const r=rk(),val=S.ph==='final'&&S.reveal;
+  h+=r.map(x=>`<div class=rk><b>${x.r}</b><span>${esc(x.t.n)}</span>${val?`<span>${rm(x.s)}</span>`:''}</div>`).join('');
+  if(val){const mx=Math.max(...S.t.map(t=>t.c.length)),rt=S.t.filter(t=>t.c.length===mx&&mx>0);
+   h+=`<div class=p><h3>Awards</h3><p style="font-size:22px">Smartest Investor: <b>${esc(r[0].t.n)}</b><br>Best Risk Taker: <b>${rt.length?rt.map(t=>esc(t.n)).join(', '):'—'}</b><br>Most Strategic Business Planner: <b>${S.strat>=0?esc(S.t[S.strat].n):'—'}</b></p></div>`}
+  else h+=`<p class=mut>Rankings only. Wealth stays secret until the final reveal.</p>`}
+ return h}
+
+/* ---------- Team phone (overrides the older tm/calc above) ---------- */
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let TM=ld('mm_team',null),DR=ld('mm_draws',{});
+function pick(i){TM=i;sv('mm_team',i);render()}
+/* ---------- Team phone: one step at a time ---------- */
+const tmr=()=>{if(!S.tm)return'15:00';const s=Math.max(0,Math.ceil((S.tm-Date.now())/1000));return s?String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):'Time’s up!'};
+setInterval(()=>{const e=$('#cd');if(e&&V()==='screen')e.textContent=tmr()},500);
+/* ---------- Online sync (Firebase Realtime Database, REST) ---------- */
+const CF=window.MM_CONFIG||{},NET=/^https:\/\//.test(CF.db||'')?CF.db.replace(/\/$/,''):'',PIN=CF.pin||'';
+const api=(p,m,b)=>fetch(NET+'/mm/'+p+'.json',{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b)}).then(r=>r.json()).catch(()=>undefined);
+const lg=k=>{try{const v=localStorage.getItem(k);return v==null?null:JSON.parse(v)}catch(e){return null}};
+let IN={},MSG='',pt,LR='',CK='',busy=0;
+const DEV=ld('mm_dev',null)||(()=>{const d=Math.random().toString(36).slice(2);sv('mm_dev',d);return d})();
+function pushS(){if(!NET||V()!=='host')return;clearTimeout(pt);pt=setTimeout(()=>api('state','PUT',S),200)}
+function pinOk(){try{return sessionStorage.getItem('mm_pin')===PIN}catch(e){return false}}
+function pin(){if($('#pn').value===PIN){try{sessionStorage.setItem('mm_pin',PIN)}catch(e){}render()}else $('#pm').textContent='Wrong PIN'}
+function rel(i){api('in/claim/'+i,'DELETE').then(()=>{if(IN.claim)delete IN.claim[i];render()})}
+async function cl(i){MSG='';const c=await api('in/claim/'+i);if(c&&c!==DEV){MSG='That team is taken. Ask the host to release it.';return render()}await api('in/claim/'+i,'PUT',DEV);if((await api('in/claim/'+i))===DEV)pick(i);else{MSG='Could not join. Try again.';render()}}
+const tgt=()=>S.t[TM]?S.t[TM].v:10000;
+function tmN(){
+ if(TM==null)return `<h1>Choose your team</h1><p class=mut style="text-align:center">Tap your team. Once chosen, only the host can release it.</p><div class=locs>${S.t.map((t,i)=>`<button class=loc ${(IN.claim||{})[i]?'disabled':''} onclick="cl(${i})">${esc(t.n)}</button>`).join('')}</div><p class=bad style="text-align:center">${esc(MSG)}</p>`;
+ const t=S.t[TM]||mk('Team '+(TM+1)),r=S.rd-1,k=S.gid+'_'+TM+'_'+r,rd=S.ph==='rounds';
+ let h=`<div class=hdr><h1>${esc(t.n)}</h1><span class=chip>${rd?'Round '+S.rd:S.ph}</span></div>`;
+ if(S.ph==='setup')h+=`<div class=p>Waiting for the host to start the game.</div>`;
+ else if(rd&&S.st==='draw'){const d=lg('mm_dr'+k);h+=`<div class=p><h3>Draw an Opportunity Card</h3>${d==null?`<p class=mut>Tap one card.</p><div class=card12>${CARDS.map(()=>`<button class=cd onclick="drw()">?</button>`).join('')}</div>`:`<div class="cd up" style="aspect-ratio:auto;padding:16px"><span><b>${CARDS[d]}</b><br>${DESC[d]}</span></div><p class=mut>Show this card to the host. Waiting for allocation to start.</p>`}</div>`}
+ else if(rd&&S.st==='alloc'){const o=lg('mm_ok'+k),a=o||(r?t.a.map(x=>+x.toFixed(2)):[0,0,0,0]);
+  h+=o?`<div class=p><h3>Allocation submitted</h3><p class=ok>${A.map((x,j)=>x+' '+rm(o[j])).join(' · ')}</p><p class=mut>Wait for the market result on the projector.</p></div>`:`<div class=p><h3>Allocate your assets</h3><p class=mut>Total must be exactly ${rm(tgt())}. Time left: <b id=tl>${tmr()}</b></p><div class=row>${A.map((x,j)=>`<label style="color:var(${AC[j]})">${x}<br><input type=number step=500 min=0 id="a${j}" oninput="calcN()" value="${a[j]}"></label>`).join('')}</div><p id=st></p><button class=go id=sb onclick="subN()" disabled>Submit allocation</button></div>`}
+ else if(rd&&S.st==='rev'){const x=rk().find(y=>y.i===TM);h+=`<div class=p><h3>${EV[r]}</h3><p>${A.map((y,j)=>y+' '+(R[r][j]>0?'+':'')+(R[r][j]*100).toFixed(0)+'%').join(' · ')}</p><p>Your portfolio: <b>${rm(t.v)}</b></p><p class=mut>Your rank: #${x?x.r:'-'}. Wait for the next round.</p></div>`}
+ else if(S.ph==='auction'){const a=S.au,l=S.lots[a.i];h+=`<div class=p><h3>Corporate Auction</h3>${l&&a.open?`<p>${esc(l.n)}: <b>${a.lead<0?'start '+rm(l.s):rm(a.bid)+' ('+esc(S.t[a.lead].n)+')'}</b></p>`:`<p class=mut>${esc(a.sold||'Waiting for the next lot')}</p>`}<p>Your credits: <b>${rm(t.cr)}</b></p></div>`}
+ else{const x=rk().find(y=>y.i===TM);h+=`<div class=p><h3>Final result</h3><p>Your rank: <b>#${x?x.r:'-'}</b>${S.reveal&&x?' · '+rm(x.s):''}</p></div>`}
+ return h}
+function calcN(){const e=$('#sb');if(!e)return;const s=sum(A.map((x,j)=>+$('#a'+j).value||0)),ok=Math.abs(s-tgt())<.5;$('#st').innerHTML=`<span class="${ok?'ok':'bad'}">Allocated ${rm(s)} of ${rm(tgt())}</span>`;e.disabled=!ok}
+async function subN(){const r=S.rd-1,a=A.map((x,j)=>+$('#a'+j).value||0);$('#sb').disabled=true;await api('in/sub/'+TM+'_'+r,'PUT',a);sv('mm_ok'+S.gid+'_'+TM+'_'+r,a);render()}
+async function drw(){const r=S.rd-1,d=Math.floor(Math.random()*12);await api('in/draw/'+TM+'_'+r,'PUT',d);sv('mm_dr'+S.gid+'_'+TM+'_'+r,d);render()}
+function norm(s){s.t=s.t||[];s.t.forEach(t=>{t.c=t.c||[];t.cd=t.cd||[];t.a=t.a||[0,0,0,0]});s.lots=s.lots||[];s.got=s.got||{};s.au=s.au||{i:0,open:false,bid:0,lead:-1,calls:0};return s}
+const nk=o=>JSON.stringify([o.ph,o.rd,o.st,o.tm,o.reveal,o.au,o.t.map(t=>[t.n,t.v,t.cr])]);
+async function tick(){if(!NET||busy)return;busy=1;try{const v=V();
+ if(v==='host'){let x=await api('in');if(x===undefined)return;x=x||{};let ch=JSON.stringify(x)!==JSON.stringify(IN);IN=x;
+  if(S.ph==='rounds'&&S.st==='alloc'){const r=S.rd-1;S.t.forEach((t,i)=>{const k=i+'_'+r,s=(x.sub||{})[k];if(s&&!S.got[k]){t.a=s.map(Number);S.got[k]=1;ch=2}})}
+  if(ch===2)save();if(ch){const ae=document.activeElement;if(ch===2||!(ae&&ae.tagName==='INPUT'))render()}return}
+ const s=await api('state');if(!s)return;const j=JSON.stringify(s),o=S;
+ if(v==='team'){const c=await api('in/claim');if(c===undefined)return;IN.claim=c||{};S=norm(s);LR=j;
+  if(TM!=null&&IN.claim[TM]!==DEV){TM=null;sv('mm_team',null);return render()}
+  const ck=JSON.stringify(IN.claim);if(nk(S)!==nk(o)||(TM==null&&ck!==CK))render();CK=ck}
+ else if(j!==LR){LR=j;S=norm(s);render()}}finally{busy=0}}
+setInterval(()=>{const e=$('#tl');if(e)e.textContent=tmr()},500);
+tick();setInterval(tick,1500);
+/* ---------- App ---------- */
+function rs(){if(!window.cf){window.cf=1;setTimeout(()=>{window.cf=0;render()},3500);return render()}window.cf=0;S=fresh();if(NET)api('in','DELETE');up()}
+function render(){const v=V();$('#nav').style.display=v==='screen'?'none':'flex';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
+ const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&v==='host'&&ae.type==='text')return;
+ $('#app').innerHTML=v==='screen'?scr():v==='team'?(NET?tmN():'<p class=bad>Sync is off: check config.js (database URL).</p>'):host();if(v==='team'&&NET)calcN()}
+(function(){let r=7;const x=()=>(r=r*16807%2147483647)/2147483647;let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" preserveAspectRatio="none"><rect y="270" width="1000" height="30" fill="#2a2f9a"/>';for(let i=0;i<40;i++){const w=20+x()*40,h=60+x()*180,px=i*25-10;s+=`<rect x="${px}" y="${270-h}" width="${w}" height="${h}" fill="#141a63"/>`;for(let k=0;k<h/14;k++)for(let m=0;m<w/10;m++)if(x()>.55)s+=`<rect x="${px+3+m*10}" y="${275-h+k*14}" width="5" height="7" fill="#ffd36b"/>`}$('#sky').style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(s+'</svg>')+'")'})();
+addEventListener('hashchange',render);
+addEventListener('storage',e=>{if(e.key===K&&V()==='screen'){try{S=JSON.parse(e.newValue)||S}catch(_){}render()}});
+render();
+</script></body></html>
